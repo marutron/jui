@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Реестр извещений — ОЯБиН</title>
+<style>
+    :root {
+        --atom-red: #d70c17;
+        --atom-dark: #1a1a26;
+        --atom-blue: #15256D;
+        --atom-light-blue: #4495D1;
+        --atom-gray: #f2f3f5;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box;
+        font-family: "Segoe UI", Arial, sans-serif; }
+
+    body { background: var(--atom-gray); color: var(--atom-dark); }
+
+    header {
+        background: linear-gradient(90deg, var(--atom-blue), var(--atom-light-blue));
+        color: #fff; padding: 18px 32px;
+        border-bottom: 4px solid var(--atom-red);
+        display: flex; align-items: center; gap: 16px;
+    }
+    .logo { font-weight: 800; font-size: 26px; letter-spacing: 2px;
+            color: #fff; text-transform: uppercase; }
+    .logo span { color: var(--atom-red); }
+    header h1 { font-size: 16px; font-weight: 400; opacity: .85; margin-left: 8px; }
+
+    main { max-width: 1400px; margin: 32px auto; padding: 0 16px; }
+
+    .card {
+        background: #fff; border-radius: 10px; padding: 24px;
+        box-shadow: 0 2px 10px rgba(0,0,0,.08); margin-bottom: 28px;
+    }
+    .card h2 {
+        font-size: 18px; text-transform: uppercase; letter-spacing: 1px;
+        border-left: 5px solid var(--atom-red); padding-left: 12px; margin-bottom: 20px;
+    }
+
+    .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+    .field { display: flex; flex-direction: column; gap: 6px; }
+    .field.full { grid-column: 1 / -1; }
+    label { font-size: 12px; font-weight: 600; color: var(--atom-blue); }
+    input[type="text"], input[type="date"], textarea, select {
+        padding: 9px 10px; border: 1px solid #ccd1d6; border-radius: 6px;
+        font-size: 13px; font-family: inherit; width: 100%;
+    }
+    textarea { resize: vertical; min-height: 70px; }
+    input:focus, textarea:focus { outline: none; border-color: var(--atom-red); }
+
+    .checks { display: flex; gap: 22px; align-items: center; padding-top: 6px; }
+    .checks label { display: flex; align-items: center; gap: 7px; font-weight: 400;
+                    color: var(--atom-dark); cursor: pointer; font-size: 13px; }
+    input[type="checkbox"] { width: 17px; height: 17px; accent-color: var(--atom-red); cursor: pointer; }
+
+    .actions { margin-top: 20px; display: flex; gap: 12px; }
+    button {
+        padding: 11px 28px; border: none; border-radius: 6px; font-size: 13px;
+        font-weight: 600; cursor: pointer; text-transform: uppercase;
+        letter-spacing: .5px; transition: opacity .2s;
+    }
+    button:hover { opacity: .85; }
+    .btn-primary { background: var(--atom-red); color: #fff; }
+    .btn-secondary { background: #e4e6e9; color: var(--atom-dark); }
+
+    .table-wrap { overflow-x: auto; }
+    table { border-collapse: collapse; font-size: 12px; width: max-content; min-width: 100%; }
+    th {
+        background: var(--atom-blue); color: #fff; padding: 8px 9px;
+        font-weight: 600; border: 1px solid #fff; vertical-align: middle;
+        text-align: center;
+    }
+    td { padding: 8px 9px; border: 1px solid #d5d9dd; vertical-align: top; }
+    tr:hover td { background: #fdf1f2; }
+    .plus  { color: var(--atom-red); font-weight: 700; text-align: center; }
+    .minus { color: #9aa0a6; text-align: center; }
+    .pre { white-space: pre-line; }
+    .num { text-align: center; }
+
+    .filter-row th {
+        background: #eef1f4; border: 1px solid #d5d9dd;
+        padding: 4px;
+    }
+    .filter-row input, .filter-row select {
+        width: 100%; min-width: 70px; padding: 5px 6px;
+        border: 1px solid #ccd1d6; border-radius: 4px;
+        font-size: 11px; box-sizing: border-box;
+    }
+    .filter-row input:focus, .filter-row select:focus {
+        outline: none; border-color: var(--atom-red);
+    }
+    .empty-row td {
+        text-align: center; color: #9aa0a6; padding: 20px;
+    }
+
+    #message {
+        padding: 12px 16px; border-radius: 6px; margin-bottom: 20px;
+        font-size: 14px; display: none;
+    }
+    #message.ok  { display: block; background: #e6f4ea; color: #1e7e34; }
+    #message.err { display: block; background: #fdecea; color: #b71c1c; }
+</style>
+</head>
+<body>
+
+<header>
+    <div class="logo">ОЯБиН <span> ЖУИ</span></div>
+    <h1>Реестр извещений</h1>
+</header>
+
+<main>
+    <div id="message"></div>
+
+    <div class="card">
+        <h2 id="form-title">Новая карточка извещения</h2>
+        <form id="card-form">
+            <div class="grid">
+
+                <div class="field">
+                    <label>Документ</label>
+                    <select name="doc_type" required>
+                        <option value="" disabled selected>Выберите документ</option>
+                        <option value="ОУОБ">ОУОБ</option>
+                        <option value="ТРЭ">ТРЭ</option>
+                        <option value="ИЛА">ИЛА</option>
+                        <option value="ИЭРУ">ИЭРУ</option>
+                        <option value="РУЗА">РУЗА</option>
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label>Причина внесения изменений *</label>
+                    <input type="text" name="prichina" required>
+                </div>
+                <div class="field">
+                    <label>Основание для внесения изменений</label>
+                    <input type="text" name="osnovanie">
+                </div>
+
+                <div class="field">
+                    <label>Номер энергоблока</label>
+                    <input type="text" name="eb_number">
+                </div>
+
+                <div class="field">
+                    <label>ИИ: Номер извещения</label>
+                    <input type="text" name="izv_number">
+                </div>
+                <div class="field">
+                    <label>ИИ: Дата извещения</label>
+                    <input type="date" name="izv_date">
+                </div>
+
+                <div class="field">
+                    <label>Исполнитель</label>
+                    <input type="text" name="ispolnitel">
+                </div>
+
+
+                <div class="field">
+                    <label>Направление на согласование в ПИ: Серия письма</label>
+                    <input type="text" name="letter_to_pi_series" placeholder="9/Ф01010301/">
+                </div>
+                <div class="field">
+                    <label>Направление на согласование в ПИ: Номер письма</label>
+                    <input type="text" name="letter_to_pi_number">
+                </div>
+                <div class="field">
+                    <label>Направление на согласование в ПИ: Дата письма</label>
+                    <input type="date" name="letter_to_pi_date">
+                </div>
+
+                <div class="field">
+                    <label>Согласование ПИ: Реквизиты писем</label>
+                    <textarea name="letter_from_pi_req" placeholder="КИ:&#10;ОКБ:&#10;АЭП:"></textarea>
+                </div>
+
+                <div class="field full">
+                    <div class="checks">
+                        <label>Замечания:</label>
+                        <label><input type="checkbox" name="remark_nic"> НИЦ</label>
+                        <label><input type="checkbox" name="remark_okb"> ОКБ</label>
+                        <label><input type="checkbox" name="remark_aep"> АЭП</label>
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label>Дата направления в ОЛ</label>
+                    <input type="date" name="ol_date">
+                </div>
+                <div class="field">
+                    <label>Номер изменения: УДЛ</label>
+                    <input type="text" name="izm_number_udl">
+                </div>
+                <div class="field">
+                    <label>Номер изменения: Документа</label>
+                    <input type="text" name="izm_number_doc">
+                </div>
+
+                <div class="field">
+                    <label>УДЛ в ПИ: Номер письма</label>
+                    <input type="text" name="udl_to_pi_number">
+                </div>
+                <div class="field">
+                    <label>УДЛ в ПИ: Дата письма</label>
+                    <input type="date" name="udl_to_pi_date">
+                </div>
+
+                <div class="field full">
+                    <div class="checks">
+                        <label><input type="checkbox" name="vab">Влияние на ВАБ</label>
+                    </div>
+                </div>
+
+            </div>
+            <div class="actions">
+                <button type="submit" class="btn-primary" id="submit-btn">Создать</button>
+                <button type="button" class="btn-secondary" id="cancel-btn" style="display:none">Отмена</button>
+            </div>
+        </form>
+    </div>
+
+    <div class="card">
+        <h2>Список извещений</h2>
+        <div class="table-wrap">
+        <table>
+	    <colgroup>
+		<col style="width: 36px"> <!-- № п/п-->
+	        <col style="width: 70px">
+            <thead>
+                <tr>
+                    <th rowspan="3">№ п/п</th>
+                    <th rowspan="3">Документ</th>
+                    <th rowspan="3">Причина внесения изменений</th>
+                    <th rowspan="3">Основание для внесения изменений</th>
+                    <th rowspan="3">Номер энергоблока</th>
+                    <th colspan="2">ИИ</th>
+                    <th rowspan="3">Исполнитель</th>
+                    <th colspan="3">Направление на согласование в ПИ</th>
+                    <th colspan="4">Согласование в ПИ</th>
+                    <th rowspan="3">Дата направления в ОЛ</th>
+                    <th colspan="2">Номер изменения</th>
+                    <th colspan="2">УДЛ в институты</th>
+                    <th rowspan="3">Влияние на ВАБ</th>
+                </tr>
+                <tr>
+                    <th rowspan="2">Номер извещения</th>
+                    <th rowspan="2">Дата извещения</th>
+                    <th rowspan="2">Серия письма</th>
+                    <th rowspan="2">Номер письма</th>
+                    <th rowspan="2">Дата письма</th>
+                    <th rowspan="2">КИ:<br>ОКБ:<br>АЭП:</th>
+                    <th colspan="3">Замечания</th>
+                    <th rowspan="2">УДЛ</th>
+                    <th rowspan="2">Документа</th>
+                    <th rowspan="2">Номер письма</th>
+                    <th rowspan="2">Дата письма</th>
+                </tr>
+                <tr>
+                    <th>НИЦ&nbsp;</th>
+                    <th>ОКБ&nbsp;</th>
+                    <th>АЭП&nbsp;</th>
+                </tr>
+                <tr class="filter-row">
+                    <th></th>
+                    <th>
+                        <select data-col="doc_type">
+                            <option value="">Все</option>
+                            <option value="ОУОБ">ОУОБ</option>
+                            <option value="ТРЭ">ТРЭ</option>
+                            <option value="ИЛА">ИЛА</option>
+                            <option value="ИЭРУ">ИЭРУ</option>
+                            <option value="РУЗА">РУЗА</option>
+                        </select>
+                    </th>
+                    <th><input type="text" data-col="prichina"></th>
+                    <th><input type="text" data-col="osnovanie"></th>
+                    <th><input type="text" data-col="eb_number"></th>
+                    <th><input type="text" data-col="izv_number"></th>
+                    <th><input type="text" data-col="izv_date"></th>
+                    <th><input type="text" data-col="ispolnitel"></th>
+                    <th><input type="text" data-col="letter_to_pi_series"></th>
+                    <th><input type="text" data-col="letter_to_pi_number"></th>
+                    <th><input type="text" data-col="letter_to_pi_date"></th>
+                    <th><input type="text" data-col="letter_from_pi_req"></th>
+                    <th>
+                        <select data-col="remark_nic">
+                            <option value="">Все</option>
+                            <option value="1">+</option>
+                            <option value="0">—</option>
+                        </select>
+                    </th>
+                    <th>
+                        <select data-col="remark_okb">
+                            <option value="">Все</option>
+                            <option value="1">+</option>
+                            <option value="0">—</option>
+                        </select>
+                    </th>
+                    <th>
+                        <select data-col="remark_aep">
+                            <option value="">Все</option>
+                            <option value="1">+</option>
+                            <option value="0">—</option>
+                        </select>
+                    </th>
+                    <th><input type="text" data-col="ol_date"></th>
+                    <th><input type="text" data-col="izm_number_udl"></th>
+                    <th><input type="text" data-col="izm_number_doc"></th>
+                    <th><input type="text" data-col="udl_to_pi_number"></th>
+                    <th><input type="text" data-col="udl_to_pi_date"></th>
+                    <th>
+                        <select data-col="vab">
+                            <option value="">Все</option>
+                            <option value="1">+</option>
+                            <option value="0">—</option>
+                        </select>
+                    </th>
+                </tr>
+            </thead>
+            <tbody id="records-body"></tbody>
+        </table>
+        </div>
+    </div>
+</main>
+
+<script>
+const form = document.getElementById('card-form');
+const tbody = document.getElementById('records-body');
+const msg = document.getElementById('message');
+const submitBtn = document.getElementById('submit-btn');
+const formTitle = document.getElementById('form-title');
+const cancelBtn = document.getElementById('cancel-btn');
+
+const STR = ['doc_type','prichina','osnovanie','eb_number','ispolnitel','izv_number',
+             'letter_to_pi_series','letter_to_pi_number','letter_from_pi_req',
+             'izm_number_udl','izm_number_doc','udl_to_pi_number', 'izv_date', 'letter_to_pi_date', 
+	     'ol_date', 'udl_to_pi_date'];
+const BOOL = ['remark_nic','remark_okb','remark_aep','vab'];
+
+let editingId = null;
+let refreshTimer = null;
+let allRecords = [];
+
+function showMsg(text, ok) {
+    msg.textContent = text;
+    msg.className = ok ? 'ok' : 'err';
+    setTimeout(() => { msg.className = ''; msg.textContent = ''; }, 4000);
+}
+
+function formData() {
+    const data = {};
+    for (const f of STR)  data[f] = form.elements[f].value;
+    for (const f of BOOL) data[f] = form.elements[f].checked;
+    return data;
+}
+
+function fillForm(rec) {
+    editingId = rec.id;
+    formTitle.textContent = 'Редактирование извещения Номер ' + rec.id;
+    submitBtn.textContent = 'Сохранить';
+    cancelBtn.style.display = 'inline-block';
+    for (const f of STR)  form.elements[f].value = rec[f] ?? '';
+    for (const f of BOOL) form.elements[f].checked = !!rec[f];
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function resetForm() {
+    editingId = null;
+    form.reset();
+    formTitle.textContent = 'Новая карточка извещения';
+    submitBtn.textContent = 'Создать';
+    cancelBtn.style.display = 'none';
+}
+
+function esc(s) {
+    return String(s ?? '').replace(/[&<>"]/g,
+        c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+}
+
+// дд.мм.гггг / гггг-мм-дд -> гггг-мм-дд
+function toISO(v) {
+    if (!v) return '';
+    if (/^\d{4}-\d{2}-\d{2}$/.test(v)) return v;
+    const parts = v.split('.');
+    if (parts.length === 3) return `${parts[2]}-${parts[1]}-${parts[0]}`;
+    return '';
+}
+
+// гггг-мм-дд -> дд.мм.гггг
+function fmtDate(iso) {
+    if (!iso) return '';
+    const parts = iso.split('-');
+    return parts.length === 3 ? `${parts[2]}.${parts[1]}.${parts[0]}` : iso;
+}
+
+function flag(v) { return v ? '<span class="plus">+</span>' : '<span class="minus">—</span>'; }
+
+// --- Фильтрация ---
+function getFilters() {
+    const filters = {};
+    document.querySelectorAll('.filter-row [data-col]').forEach(el => {
+        const value = el.value.trim();
+        if (value !== '') filters[el.dataset.col] = value;
+    });
+    return filters;
+}
+
+function applyFilters() {
+    const filters = getFilters();
+    const filtered = allRecords.filter(rec => {
+        for (const [col, value] of Object.entries(filters)) {
+            if (BOOL.includes(col)) {
+                if ((rec[col] ? 1 : 0) !== Number(value)) return false;
+            } else {
+                const cell = String(rec[col] ?? '').toLowerCase();
+                if (!cell.includes(value.toLowerCase())) return false;
+            }
+        }
+        return true;
+    });
+    render(filtered);
+}
+
+function render(records) {
+    tbody.innerHTML = '';
+    if (records.length === 0) {
+        const tr = document.createElement('tr');
+        tr.className = 'empty-row';
+        tr.innerHTML = '<td colspan="22">Ничего не найдено — проверьте фильтры</td>';
+        tbody.appendChild(tr);
+        return;
+    }
+    records.forEach((rec, i) => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+            <td>${esc(rec.id)}</td>
+            <td>${esc(rec.doc_type)}</td>
+            <td>${esc(rec.prichina)}</td>
+            <td>${esc(rec.osnovanie)}</td>
+            <td>${esc(rec.eb_number)}</td>
+            <td>${esc(rec.izv_number)}</td>
+            <td>${fmtDate(rec.izv_date)}</td>
+            <td>${esc(rec.ispolnitel)}</td>
+            <td>${esc(rec.letter_to_pi_series)}</td>
+            <td>${esc(rec.letter_to_pi_number)}</td>
+            <td>${fmtDate(rec.letter_to_pi_date)}</td>
+            <td class="pre">${esc(rec.letter_from_pi_req)}</td>
+            <td>${flag(rec.remark_nic)}</td>
+            <td>${flag(rec.remark_okb)}</td>
+            <td>${flag(rec.remark_aep)}</td>
+            <td>${fmtDate(rec.ol_date)}</td>
+            <td>${esc(rec.izm_number_udl)}</td>
+            <td>${esc(rec.izm_number_doc)}</td>
+            <td>${esc(rec.udl_to_pi_number)}</td>
+            <td>${fmtDate(rec.udl_to_pi_date)}</td>
+            <td>${flag(rec.vab)}</td>`;
+        tr.addEventListener('click', () => fillForm(rec));
+        tbody.appendChild(tr);
+    });
+}
+
+async function loadRecords() {
+    const res = await fetch('/api/records');
+    allRecords = await res.json();
+    applyFilters();
+}
+
+form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const url = editingId ? `/api/records/${editingId}` : '/api/records';
+    const method = editingId ? 'PUT' : 'POST';
+    try {
+        const res = await fetch(url, {
+            method,
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(formData()),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Ошибка сохранения');
+        showMsg(editingId ? 'Изменения сохранены' : 'Извещение создано', true);
+        resetForm();
+        loadRecords();
+    } catch (err) {
+        showMsg(err.message, false);
+    }
+});
+
+cancelBtn.addEventListener('click', resetForm);
+
+document.querySelectorAll('.filter-row input, .filter-row select')
+    .forEach(el => el.addEventListener('input', applyFilters));
+
+function startPolling() {
+    clearInterval(refreshTimer);
+    refreshTimer = setInterval(loadRecords, 5000);
+}
+
+loadRecords();
+startPolling();
+</script>
+
+</body>
+</html>
