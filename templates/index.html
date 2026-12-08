@@ -84,7 +84,7 @@
         padding: 4px;
     }
     .filter-row input, .filter-row select {
-        width: 100%; min-width: 70px; padding: 5px 6px;
+        width: 100%; min-width: 40px; padding: 5px 6px;
         border: 1px solid #ccd1d6; border-radius: 4px;
         font-size: 11px; box-sizing: border-box;
     }
@@ -101,6 +101,19 @@
     }
     #message.ok  { display: block; background: #e6f4ea; color: #1e7e34; }
     #message.err { display: block; background: #fdecea; color: #b71c1c; }
+
+    /* --- фикс. раскладка таблицы и перенос длинного текста --- */
+    table {
+        table-layout: fixed;
+        width: 100%;
+    }
+
+    td, th {
+        overflow-wrap: anywhere;
+        word-break: break-word;
+    }
+}
+
 </style>
 </head>
 <body>
@@ -226,9 +239,29 @@
         <h2>Список извещений</h2>
         <div class="table-wrap">
         <table>
-	    <colgroup>
-		<col style="width: 36px"> <!-- № п/п-->
-	        <col style="width: 70px">
+            <colgroup>
+                <col style="width:60px">   <!-- № п/п -->
+                <col style="width:80px">   <!-- Документ -->
+                <col style="width:300px">  <!-- Причина внесения изменений -->
+                <col style="width:300px">  <!-- Основание -->
+                <col style="width:60px">   <!-- Номер энергоблока -->
+                <col style="width:120px">  <!-- ИИ: номер извещения -->
+                <col style="width:90px">   <!-- ИИ: дата извещения -->
+                <col style="width:100px">   <!-- исполнитель -->
+                <col style="width:100px">   <!-- серия письма -->
+                <col style="width:90px">   <!-- номер письма -->
+                <col style="width:90px">   <!-- дата письма -->
+                <col style="width:300px">   <!-- КИ -->
+                <col style="width:60px">   <!-- НИЦ -->
+                <col style="width:60px">   <!-- ОКБ -->
+                <col style="width:60px">   <!-- АЭП -->
+                <col style="width:150px">   <!-- дата направления в ОЛ -->
+                <col style="width:90px">   <!-- номер изменения УДЛ -->
+                <col style="width:90px">   <!-- номер изменения документа -->
+                <col style="width:90px">   <!-- УДЛ в ПИ: номер письма -->
+                <col style="width:90px">   <!-- УДЛ в ПИ: дата письма -->
+                <col style="width:100px">   <!-- ВАБ -->
+            </colgroup>
             <thead>
                 <tr>
                     <th rowspan="3">№ п/п</th>

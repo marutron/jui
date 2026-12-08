@@ -254,15 +254,15 @@ def backup_loop():
         time.sleep(BACKUP_INTERVAL)
 
 
-def start_backup_thread():
-    t = threading.Thread(target=backup_loop, daemon=True)
-    t.start()
+# def start_backup_thread():
+    # t = threading.Thread(target=backup_loop, daemon=True)
+    # t.start()
 
 
 init_db()
-start_backup_thread()
+# start_backup_thread()
 
 if __name__ == "__main__":
-    #app.run(host="0.0.0.0", port=8001, threaded=True, debug=True)
-    csv_data = parse_csv("jui-26.csv")
-    fill_db(csv_data)
+    app.run(host="0.0.0.0", port=8001, threaded=True, debug=True)
+    # csv_data = parse_csv("jui-26.csv")
+    # fill_db(csv_data)
