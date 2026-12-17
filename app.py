@@ -1,7 +1,7 @@
 from flask import Flask, jsonify, render_template, request, send_from_directory
 
-from services.db import get_db, init_db
-from services.services import validate, ATTACH_DIR, DB_PATH, ALL_FIELDS
+from services.db import get_db, init_db, fill_db
+from services.services import validate, ATTACH_DIR, DB_PATH, ALL_FIELDS, parse_csv
 
 app = Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = 50 * 1024 * 1024  # лимит 50 МБ на запрос
@@ -84,5 +84,3 @@ init_db()
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=8001, threaded=True, debug=True)
-    # csv_data = parse_csv("jui-26.csv")
-    # fill_db(csv_data)

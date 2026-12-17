@@ -5,7 +5,8 @@ import time
 from datetime import datetime
 from pathlib import Path
 
-from services import clear_folder, BASE_DIR, STAMP_FMT, DB_PATH, get_db
+from services import clear_folder, BASE_DIR, STAMP_FMT, DB_PATH
+from services.db import get_db
 
 BACKUP_INTERVAL = 7 * 24 * 60 * 60  # раз в неделю, секунды
 MAX_BACKUPS = 3  # сколько копий хранить

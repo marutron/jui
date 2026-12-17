@@ -20,7 +20,7 @@ def init_db():
         f'"{f}" INTEGER NOT NULL DEFAULT 0' for f in BOOL_FIELDS
     )
     conn.execute(f"""
-        CREATE TABLE IF NOT EXISTS jui (
+        CREATE TABLE IF NOT EXISTS records (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             {cols},
             updated_at TEXT NOT NULL DEFAULT (datetime('now', 'localtime'))
@@ -29,10 +29,9 @@ def init_db():
     conn.execute(f"""
         CREATE TABLE IF NOT EXISTS attachments (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
-            record_id INTEGER NOT NULL REFERENCES jui(id) ON DELETE CASCADE,
+            record_id INTEGER NOT NULL REFERENCES records(id) ON DELETE CASCADE,
             orig_name TEXT NOT NULL,
             stored_name TEXT NOT NULL,
-            size INTEGER NOT NULL,
             mime TEXT,
             uploaded_at TEXT NOT NULL DEFAULT (datetime('now'))
         );
@@ -49,7 +48,7 @@ def fill_db(data: list[dict]):
     placeholders = ", ".join(f'"{f}"' for f in ALL_FIELDS)
     for card in data:
         conn.execute(
-            f"INSERT INTO jui ({placeholders}) VALUES ({', '.join(['?'] * len(ALL_FIELDS))})",
+            f"INSERT INTO records ({placeholders}) VALUES ({', '.join(['?'] * len(ALL_FIELDS))})",
             tuple(card[f] for f in ALL_FIELDS),
         )
     conn.commit()
