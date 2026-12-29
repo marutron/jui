@@ -28,7 +28,7 @@ def list_records():
     return res
 
 
-# @app.get("/api/records/download")
+# @app.get("/api/records/download_filtered")
 # def download_records(records: list[dict]):
 #     stamp = datetime.now().strftime(STAMP_FMT)
 #     wb = load_workbook(f"extraction_{stamp}.xlsx")

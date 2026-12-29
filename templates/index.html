@@ -112,7 +112,25 @@
             overflow-wrap: anywhere;
             word-break: break-word;
         }
+
+        .section-header {
+          display: flex;
+          align-items: center;        /* кнопка по вертикали — по центру заголовка */
+          justify-content: space-between;
+          gap: 16px;
+          margin-bottom: 15px;        /* тот отступ, который раньше давал сам заголовок */
+        }
+
+        .section-header .section-title {
+          margin: 0;                  /* иначе родной margin-bottom заголовка разъедет строку */
+        }
+
+        #download-btn {
+          min-width: 260px;
+          flex-shrink: 0;             /* кнопка не сжимается на узких экранах */
+        }
     }
+
 
     </style>
 </head>
@@ -226,7 +244,10 @@
     </div>
 
     <div class="card">
-        <h2>Список извещений</h2>
+        <div class="section-header">
+            <h2 class="section-title">Список извещений</h2>
+            <button type="button" class="btn-primary" id="download-btn">Скачать отфильтрованные</button>
+        </div>
         <div class="table-wrap">
             <table>
                 <colgroup>
@@ -335,6 +356,7 @@
     const submitBtn = document.getElementById('submit-btn');
     const formTitle = document.getElementById('form-title');
     const cancelBtn = document.getElementById('cancel-btn');
+    const downloadBtn = document.getElementById('download-btn');
 
 
     const STR = ['doc_type','prichina', 'initiator', 'osnovanie','izv_req','ispolnitel',
@@ -345,6 +367,7 @@
     let editingId = null;
     let refreshTimer = null;
     let allRecords = [];
+    let filteredRecords = [];
 
     function showMsg(text, ok) {
         msg.textContent = text;
@@ -413,6 +436,7 @@
 
     function render(records) {
         tbody.innerHTML = '';
+        filteredRecords = records;
         if (records.length === 0) {
             const tr = document.createElement('tr');
             tr.className = 'empty-row';
@@ -472,6 +496,49 @@
     });
 
     cancelBtn.addEventListener('click', resetForm);
+
+    downloadBtn.addEventListener('click', async function () {
+        if (filteredRecords.length === 0) {
+            alert('Нет записей для выгрузки');
+            return;
+        }
+
+        const headers = ['Документ', 'Причина', 'Инициатор', 'Основание', 'Реквизиты извещения',
+                         'Исполнитель', 'Письмо в ПИ', 'Согласование НИЦ', 'Согласование ОКБ', 'Согласование АЭП', 'Утверждение',
+                         '№ изменения УДЛ', '№ изменения док.', 'УДЛ в ПИ', 'ВАБ', 'Примечание'];
+
+        const esc = v => {
+            const s = String(v ?? '');
+            return /[";\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+        };
+
+        const lines = [headers.map(esc).join(';')];
+        filteredRecords.forEach(rec => {
+            lines.push([
+                rec.doc_type, rec.prichina, rec.initiator, rec.osnovanie, rec.izv_req,
+                rec.ispolnitel, rec.letter_to_pi,
+                rec.agreement_nic ? 'Да' : 'Нет',
+                rec.agreement_okb ? 'Да' : 'Нет',
+                rec.agreement_aep ? 'Да' : 'Нет',
+                rec.approval_link || rec.approval || '',
+                rec.izm_number_udl, rec.izm_number_doc, rec.udl_to_pi_req,
+                rec.vab ? 'Да' : 'Нет',
+                rec.note
+            ].map(esc).join(';'));
+    });
+
+    // BOM — чтобы Excel открыл файл с кириллицей без «кракозябр»
+    const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'извещения_отфильтрованные.csv';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+});
 
     document.querySelectorAll('.filter-row input, .filter-row select')
         .forEach(el => el.addEventListener('input', applyFilters));
