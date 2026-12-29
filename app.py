@@ -1,6 +1,6 @@
-from flask import Flask, jsonify, render_template, request, send_from_directory
+from flask import Flask, jsonify, render_template, request
 
-from services.db import get_db, init_db, fill_db
+from services.db import get_db, init_db
 from services.services import validate, ATTACH_DIR, DB_PATH, ALL_FIELDS, STAMP_FMT
 
 app = Flask(__name__)
@@ -51,6 +51,8 @@ def create_record():
     card, error = validate(data)
     if error:
         return jsonify({"error": error}), 400
+
+    print(data)
 
     conn = get_db(DB_PATH)
     placeholders = ", ".join(f'"{f}"' for f in ALL_FIELDS)

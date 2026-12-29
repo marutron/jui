@@ -6,7 +6,7 @@ DB_PATH = BASE_DIR / "jui.db"
 STAMP_FMT = "%Y-%m-%d_%H-%M"
 STR_FIELDS = (
     "doc_type", "prichina", "initiator", "osnovanie", "izv_req", "ispolnitel",
-    "letter_to_pi", "approval", "izm_number_udl", "izm_number_doc",
+    "letter_to_pi", "approval", "approval_link", "izm_number_udl", "izm_number_doc",
     "udl_to_pi_req", "note"
 )
 BOOL_FIELDS = ("agreement_nic", "agreement_okb", "agreement_aep", "vab")
